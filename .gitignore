@@ -44,3 +44,6 @@ node_modules/
 *.aab
 *.appx
 *.unitypackage
+
+# Dev verification artifacts
+Captures/
