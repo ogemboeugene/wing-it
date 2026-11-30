@@ -21,11 +21,9 @@ public static class RecordGif
         bird.Flap();
 
         int frame = 0;
-        float end = Time.time + seconds;
-        int captureEvery = Mathf.Max(1, Mathf.RoundToInt(Application.targetFrameRate > 0 ? Application.targetFrameRate / 15f : 60f / 15f));
-        Time.captureFramerate = 15;   // deterministic 15 fps pacing for CaptureScreenshot
+        var end = System.Diagnostics.Stopwatch.StartNew();
 
-        while (Time.time < end && Game.Instance.State == RunState.Running)
+        while (end.ElapsedMilliseconds < seconds * 1000 && Game.Instance.State == RunState.Running)
         {
             PipePair threat = null;
             foreach (var p in Object.FindObjectsByType<PipePair>(FindObjectsSortMode.None))
@@ -39,9 +37,8 @@ public static class RecordGif
                 bird.Flap();
 
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"frame_{frame++:D4}.png"));
-            await Task.Delay(1000 / 15);
+            await Task.Delay(66);
         }
-        Time.captureFramerate = 0;
         return "frames=" + frame + " state=" + Game.Instance.State + " score=" + Game.Instance.Score + " dir=" + dir;
     }
 }

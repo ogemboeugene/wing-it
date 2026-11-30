@@ -19,6 +19,8 @@ is generated in code at runtime — the entire game is ~10 small C# files.
 
 ## Screenshots
 
+![Gameplay — autopilot run ending in a crash](Screenshots/gameplay.gif)
+
 ![Title screen](Screenshots/title.png)
 ![Gameplay](Screenshots/gameplay.png)
 ![Game over](Screenshots/gameover.png)
