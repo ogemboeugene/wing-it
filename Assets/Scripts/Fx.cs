@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Sprite-burst particles — confetti on score, debris on death. No assets, just
+// Sprite-burst particles - confetti on score, debris on death. No assets, just
 // tinted generated sprites with velocity + fade. Lives in unscaled time so
 // bursts still play through hit-stop.
 public static class Fx

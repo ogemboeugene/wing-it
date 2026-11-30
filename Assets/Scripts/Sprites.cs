@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Runtime-generated sprites — the game needs zero art assets.
+// Runtime-generated sprites - the game needs zero art assets.
 public static class Sprites
 {
     static Sprite _pixel, _circle, _soft;
@@ -19,7 +19,7 @@ public static class Sprites
         }
     }
 
-    // 1x1 white — tint + stretch for rects, pipes, ground, panel fills
+    // 1x1 white - tint + stretch for rects, pipes, ground, panel fills
     public static Sprite Pixel
     {
         get

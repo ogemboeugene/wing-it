@@ -31,7 +31,7 @@ public class PipePair : MonoBehaviour
         if (transform.position.x < KillX) Destroy(gameObject);
     }
 
-    // Theme tint (palette milestone crossfades) — recolors existing pipes live.
+    // Theme tint (palette milestone crossfades) - recolors existing pipes live.
     public void ApplyTheme(Color pipe, Color cap)
     {
         if (_bodyTop != null) _bodyTop.color = pipe;

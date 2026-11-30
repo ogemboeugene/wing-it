@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Synthesized placeholder audio — no assets. Static gain layer stands in for
+// Synthesized placeholder audio - no assets. Static gain layer stands in for
 // an AudioMixer (headless floor): MusicVol/SFXVol bind the settings sliders.
 public static class Sfx
 {

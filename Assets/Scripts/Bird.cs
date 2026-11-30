@@ -27,7 +27,7 @@ public class Bird : MonoBehaviour
         // beak
         NewPart("Beak", Sprites.Pixel, Palette.BirdAccent, new Vector3(0.34f, 0.02f, 0f), 1f, root.transform, 3)
             .transform.localScale = new Vector3(0.20f, 0.12f, 1f);
-        // wing — pops on flap
+        // wing - pops on flap
         var wing = NewPart("Wing", Sprites.Circle, Palette.BirdAccent, new Vector3(-0.06f, -0.02f, 0f), 0.34f, root.transform, 3);
         bird._wing = wing.transform;
         wing.transform.localScale = new Vector3(0.34f, 0.24f, 1f);
@@ -79,7 +79,7 @@ public class Bird : MonoBehaviour
     {
         if (_dead)
         {
-            // dead birds tumble — but if they somehow slip below the grass line
+            // dead birds tumble - but if they somehow slip below the grass line
             // (high-speed tunneling), pin them there so they never vanish.
             if (transform.position.y < -4.4f && _rb.bodyType != RigidbodyType2D.Static)
             {
@@ -92,7 +92,7 @@ public class Bird : MonoBehaviour
             }
             return;
         }
-        // tilt: nose up when rising, dive when falling — capped both ways
+        // tilt: nose up when rising, dive when falling - capped both ways
         float target = Mathf.Clamp(_rb.linearVelocity.y * 6f, -32f, 26f);
         _tilt = Mathf.Lerp(_tilt, target, Time.deltaTime * 9f);
         transform.rotation = Quaternion.Euler(0f, 0f, _tilt);

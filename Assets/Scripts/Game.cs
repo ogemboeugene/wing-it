@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 public enum RunState { Ready, Running, Lost }
 
-// One owner of run state — everything (UI, audio, feel) hangs off it.
+// One owner of run state - everything (UI, audio, feel) hangs off it.
 public class Game : MonoBehaviour
 {
     static Game _instance;
@@ -20,7 +20,7 @@ public class Game : MonoBehaviour
     public float CurrentSpeed { get; private set; }
     public Palette.Theme Theme { get; private set; } = Palette.Day;
 
-    // tunables — exposed for live eval tuning
+    // tunables - exposed for live eval tuning
     public float PipeSpeed = 3.2f;
     public float GapSize = 2.6f;
     public float SpawnInterval = 1.7f;
@@ -66,7 +66,7 @@ public class Game : MonoBehaviour
         _cam.clearFlags = CameraClearFlags.SolidColor;
         _camBase = _cam.transform.position;
 
-        // sky gradient backdrop — texture repaints live during theme fades
+        // sky gradient backdrop - texture repaints live during theme fades
         var sky = new GameObject("Sky");
         var ssr = sky.AddComponent<SpriteRenderer>();
         ssr.sprite = Sprites.Gradient(Palette.SkyTop, Palette.SkyBottom);
@@ -76,7 +76,7 @@ public class Game : MonoBehaviour
         float w = _cam.orthographicSize * 2f * _cam.aspect;
         sky.transform.localScale = new Vector3(w + 2f, _cam.orthographicSize * 2f, 1f);
 
-        // drifting clouds — the 2D parallax layer
+        // drifting clouds - the 2D parallax layer
         var rng = new System.Random();
         for (int i = 0; i < 6; i++)
         {
@@ -99,7 +99,7 @@ public class Game : MonoBehaviour
         // ground: flat color bands (kill collider on grass) + scrolling strip
         _grassSr = Rect(-5f, 0.9f, Palette.Grass, "Grass", 0, addCollider: true, extraW: 4f);
         _soilSr = Rect(-6.6f, 2.4f, Palette.Soil, "Soil", 0, addCollider: false, extraW: 4f);
-        // no ceiling — overshooting the top just costs you altitude, like classic flappy
+        // no ceiling - overshooting the top just costs you altitude, like classic flappy
         GroundScroll.Create(w + 4f, -5.55f);
 
         _bird = Bird.Create(BirdX, BirdStartY);
@@ -296,7 +296,7 @@ public class Game : MonoBehaviour
 
     void Update()
     {
-        // theme crossfade — repaint sky + retint pipes/clouds/ground
+        // theme crossfade - repaint sky + retint pipes/clouds/ground
         if (_themeLerp < 1f)
         {
             _themeLerp = Mathf.Min(1f, _themeLerp + Time.unscaledDeltaTime / ThemeFadeSeconds);
@@ -356,7 +356,7 @@ public class CloudDrift : MonoBehaviour
 }
 
 // Two full-width strip sprites sliding left at pipe speed; when one clears the
-// screen it wraps behind the other — seamless infinite ground scroll.
+// screen it wraps behind the other - seamless infinite ground scroll.
 public class GroundScroll : MonoBehaviour
 {
     Transform _a, _b;
@@ -375,7 +375,7 @@ public class GroundScroll : MonoBehaviour
     {
         var go = new GameObject("Strip");
         go.transform.SetParent(parent, false);
-        // tile sprite is 2 units wide natively — stretch to cover the view
+        // tile sprite is 2 units wide natively - stretch to cover the view
         go.transform.localScale = new Vector3(viewW / 2f, 1f, 1f);
         go.transform.position = new Vector3(x, y, 0f);
         var sr = go.AddComponent<SpriteRenderer>();

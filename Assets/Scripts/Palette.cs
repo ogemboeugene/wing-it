@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Art bible — "Sky Arcade": flat-shaded sky, soft rounded shapes,
+// Art bible - "Sky Arcade": flat-shaded sky, soft rounded shapes,
 // saturated green pipes, amber bird. Every color in the game reads from here.
 public static class Palette
 {
@@ -17,7 +17,7 @@ public static class Palette
     public static readonly Color Panel = new Color(0.09f, 0.14f, 0.19f, 0.82f);
     public static readonly Color White = Color.white;
 
-    // Environment theme — every 10 points the world crossfades to the next one.
+    // Environment theme - every 10 points the world crossfades to the next one.
     public struct Theme
     {
         public Color SkyTop, SkyBottom, Cloud, Pipe, PipeCap, Grass, Soil;
@@ -39,7 +39,7 @@ public static class Palette
 
     public static readonly Theme[] Themes =
     {
-        // Morning — the default look
+        // Morning - the default look
         new Theme
         {
             SkyTop = Hex("4FB3D9"), SkyBottom = Hex("BFE9F5"),
@@ -47,7 +47,7 @@ public static class Palette
             Pipe = Hex("3FA34D"), PipeCap = Hex("2C7A3F"),
             Grass = Hex("7BC96F"), Soil = Hex("B08954"),
         },
-        // Sunset — warm amber sky, cooler foliage
+        // Sunset - warm amber sky, cooler foliage
         new Theme
         {
             SkyTop = Hex("E2704A"), SkyBottom = Hex("FFC98B"),
@@ -55,7 +55,7 @@ public static class Palette
             Pipe = Hex("3E8E4A"), PipeCap = Hex("2A6B38"),
             Grass = Hex("8FB45A"), Soil = Hex("9C7246"),
         },
-        // Night — deep blue sky, moonlit shapes
+        // Night - deep blue sky, moonlit shapes
         new Theme
         {
             SkyTop = Hex("16324F"), SkyBottom = Hex("3D6B8F"),
@@ -63,7 +63,7 @@ public static class Palette
             Pipe = Hex("2F7D5B"), PipeCap = Hex("1F5C42"),
             Grass = Hex("4E9A62"), Soil = Hex("6E5B44"),
         },
-        // Dawn — soft violet morning back into day
+        // Dawn - soft violet morning back into day
         new Theme
         {
             SkyTop = Hex("7E6FB0"), SkyBottom = Hex("F0C9D4"),

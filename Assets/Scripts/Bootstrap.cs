@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Self-assembling entry point — builds the whole game on EVERY scene load
+// Self-assembling entry point - builds the whole game on EVERY scene load
 // (initial load and restarts), so no manual scene wiring is needed.
 public static class Bootstrap
 {

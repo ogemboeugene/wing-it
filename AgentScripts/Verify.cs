@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class Verify
 {
-    // Phase A: start a run and play it properly — flap toward the nearest
+    // Phase A: start a run and play it properly - flap toward the nearest
     // unpassed pipe's gap center so the bird actually survives and scores.
     public static async Task<string> Run()
     {

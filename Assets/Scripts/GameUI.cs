@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// uGUI shell — built entirely in code. Title (ready), HUD (playing),
+// uGUI shell - built entirely in code. Title (ready), HUD (playing),
 // game-over panel (lost), pause overlay, fullscreen flash + fade overlays.
 public class GameUI : MonoBehaviour
 {
@@ -78,16 +78,16 @@ public class GameUI : MonoBehaviour
         _medal = NewText("Medal", "GOLD", 34, vg.transform, Anchor(0.5f, 0.47f, 20f, 0f), Palette.Bird, FontStyle.Bold);
 
         _overBest = NewText("OverBest", "BEST 0", 32, vg.transform, Anchor(0.5f, 0.32f, 0f, 0f), Palette.Bird, FontStyle.Normal);
-        _newBest = NewText("NewBest", "★  NEW  BEST  ★", 30, vg.transform, Anchor(0.5f, 0.22f, 0f, 0f), Palette.Bird, FontStyle.Bold);
-        _overHint = NewText("OverHint", "SPACE  /  CLICK  —  AGAIN", 30, vg.transform, Anchor(0.5f, 0f, 0f, 50f), Palette.White, FontStyle.Normal);
+        _newBest = NewText("NewBest", "*  NEW  BEST  *", 30, vg.transform, Anchor(0.5f, 0.22f, 0f, 0f), Palette.Bird, FontStyle.Bold);
+        _overHint = NewText("OverHint", "SPACE  /  CLICK  -  AGAIN", 30, vg.transform, Anchor(0.5f, 0f, 0f, 50f), Palette.White, FontStyle.Normal);
         _overPanel.gameObject.SetActive(false);
 
-        // Pause overlay — dim + PAUSED text
+        // Pause overlay - dim + PAUSED text
         _pause = NewGroup("Pause");
         var dim = NewImage("PauseDim", new Color(0.06f, 0.09f, 0.13f, 0.55f), _pause.transform, Anchor(0.5f, 0.5f, 0f, 0f), new Vector2(1f, 1f));
         Stretch(dim.rectTransform);
         NewText("PauseText", "PAUSED", 96, _pause.transform, Anchor(0.5f, 0.55f, 0f, 0f), Palette.White, FontStyle.Bold);
-        NewText("PauseHint", "P  /  ESC  —  RESUME", 30, _pause.transform, Anchor(0.5f, 0.40f, 0f, 0f), new Color(1f, 1f, 1f, 0.7f), FontStyle.Normal);
+        NewText("PauseHint", "P  /  ESC  -  RESUME", 30, _pause.transform, Anchor(0.5f, 0.40f, 0f, 0f), new Color(1f, 1f, 1f, 0.7f), FontStyle.Normal);
         _pause.alpha = 0f;
         _pause.blocksRaycasts = false;
         _pause.interactable = false;
@@ -198,7 +198,7 @@ public class GameUI : MonoBehaviour
         yield return Ease.Tween(0.35f, e => _flash.color = new Color(1f, 1f, 1f, a * (1f - e)));
     }
 
-    // Medal tiers — classic flappy thresholds.
+    // Medal tiers - classic flappy thresholds.
     public static string MedalFor(int score, out Color c)
     {
         if (score >= 40) { c = Hex("7BE0E0"); return "PLATINUM"; }
