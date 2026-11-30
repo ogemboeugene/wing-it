@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+  <title>WING IT — flap or fall</title>
+  <meta name="description" content="WING IT — a flappy-style one-button arcade game in Unity 6. Space, click or tap to flap. Survive the pipes.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      background: #16222e;
+      background-image: radial-gradient(ellipse at 50% 0%, #22374a 0%, #16222e 70%);
+      color: #cfe3ef;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #game-shell { position: relative; line-height: 0; }
+    #unity-canvas {
+      border-radius: 10px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+      background: #4fb3d9;
+    }
+    #loading {
+      position: absolute; inset: 0; border-radius: 10px;
+      background: #1f3040;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      line-height: 1.4;
+    }
+    #logo {
+      font-size: 52px; font-weight: 800; letter-spacing: 4px;
+      color: #ffc93c;
+      text-shadow: 0 3px 0 #ff7a3d, 0 6px 24px rgba(0,0,0,.4);
+    }
+    #bar {
+      width: 260px; height: 10px; border-radius: 5px;
+      background: rgba(255,255,255,.12); overflow: hidden;
+    }
+    #bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ff7a3d, #ffc93c);
+      border-radius: 5px; transition: width .2s ease;
+    }
+    #status { font-size: 13px; color: #8fb3c7; letter-spacing: 1px; }
+    #fs {
+      position: absolute; right: 10px; bottom: 10px;
+      width: 38px; height: 38px; border: 0; border-radius: 8px;
+      background: rgba(31,48,64,.75); color: #ffc93c;
+      font-size: 18px; cursor: pointer; line-height: 1;
+    }
+    #fs:hover { background: rgba(31,48,64,.95); }
+    #foot {
+      margin-top: 14px; font-size: 13px; color: #6f8fa3;
+      letter-spacing: .5px; line-height: 1.4;
+    }
+    #foot a { color: #ffc93c; text-decoration: none; }
+    #foot a:hover { text-decoration: underline; }
+    #warn {
+      position: absolute; top: 8px; left: 8px; right: 8px;
+      font-size: 12px; line-height: 1.4; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1"></canvas>
+    <div id="loading">
+      <div id="logo">WING IT</div>
+      <div id="bar"><div id="bar-fill"></div></div>
+      <div id="status">loading…</div>
+    </div>
+    <div id="warn"></div>
+    <button id="fs" title="Fullscreen">&#x26F6;</button>
+  </div>
+  <div id="foot">space &middot; click &middot; tap to flap &nbsp;|&nbsp; <a href="https://github.com/ogemboeugene/wing-it">source on GitHub</a></div>
+
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var warn = document.querySelector("#warn");
+    var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+    function showBanner(msg, type) {
+      var d = document.createElement("div");
+      d.innerHTML = msg;
+      d.style = type === "error" ? "background:#a33;padding:8px;border-radius:6px;"
+                                 : "background:#b90;color:#111;padding:8px;border-radius:6px;";
+      warn.appendChild(d);
+      warn.style.display = "block";
+      if (type !== "error") setTimeout(function () {
+        warn.removeChild(d);
+        if (!warn.children.length) warn.style.display = "none";
+      }, 5000);
+    }
+
+    var config = {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "{{{ COMPANY_NAME }}}",
+      productName: "{{{ PRODUCT_NAME }}}",
+      productVersion: "{{{ PRODUCT_VERSION }}}",
+      // persist PlayerPrefs (best score, mute) into IndexedDB across sessions
+      autoSyncPersistentDataPath: true,
+      showBanner: showBanner,
+    };
+    if (isMobile) config.devicePixelRatio = 1;
+
+    // keep the game 16:10, fit it to the window
+    function fit() {
+      var ar = {{{ WIDTH }}} / {{{ HEIGHT }}};
+      var maxW = Math.min(window.innerWidth - 24, 1100);
+      var maxH = window.innerHeight - 56;
+      var w = Math.min(maxW, maxH * ar);
+      canvas.style.width = w + "px";
+      canvas.style.height = (w / ar) + "px";
+    }
+    window.addEventListener("resize", fit);
+    fit();
+
+    var fill = document.querySelector("#bar-fill");
+    var status = document.querySelector("#status");
+    var script = document.createElement("script");
+    script.src = "Build/{{{ LOADER_FILENAME }}}";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        fill.style.width = (p * 100) + "%";
+        status.textContent = Math.round(p * 100) + "%";
+      }).then(function (unityInstance) {
+        document.querySelector("#loading").style.display = "none";
+        document.querySelector("#fs").onclick = function () { unityInstance.SetFullscreen(1); };
+      }).catch(function (msg) { alert(msg); });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

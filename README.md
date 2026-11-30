@@ -16,6 +16,9 @@ is generated in code at runtime — the entire game is ~10 small C# files.
   [latest release](../../releases/latest)
 
 **Space / click / tap** to flap — thread the pipes, one hit ends the run.
+**P / Esc** pauses · **M** mutes. Scores of 10+ earn medals (bronze → platinum),
+and every 10 points the world crossfades to a new time-of-day palette.
+Your best score persists between sessions — even in the browser demo.
 
 ## Screenshots
 
@@ -40,10 +43,12 @@ Unity, each file is a self-contained technique you can steal:
 |---|---|
 | `Sprites.cs` | Generates `Texture2D`/`Sprite` at runtime — a 1px white sprite for tinted rects, a soft-falloff blob for clouds, a gradient for the sky. No `.png` imports anywhere. |
 | `SynthAudio.cs` | Builds `AudioClip` from raw PCM samples — chirps for flap/score/die, a triad sting, a filtered-noise ambient bed on a loop. |
-| `Game.cs` | One state machine (`Ready → Running → Lost`) that owns the run: spawn loop, score triggers, camera shake, hit-stop, scene-reload restart. |
+| `Game.cs` | One state machine (`Ready → Running → Lost`) that owns the run: spawn loop, score triggers, camera shake, hit-stop, scene-reload restart — plus pause, mute, a difficulty ramp (gap tightens, pipes bob past 15 pts) and the palette-milestone crossfade. |
 | `Bird.cs` | Flap impulse + gravity, velocity-driven tilt, coroutine wing-pop, multi-sprite character rig built in code. |
-| `PipePair.cs` | Parameterized pipe spawn — bodies, caps, and a trigger `PassZone` that awards the point. |
-| `GameUI.cs` | A complete uGUI shell (title, HUD, game-over panel, fade & flash overlays) constructed in code — no scene wiring. |
+| `PipePair.cs` | Parameterized pipe spawn — bodies, caps, a trigger `PassZone` that awards the point, live re-theming, and vertical bob at high scores. |
+| `Palette.cs` | The art bible: every color in the game, plus a `Theme` table (morning → sunset → night → dawn) the world lerps through every 10 points. |
+| `Fx.cs` | Zero-asset particles — sprite bursts with velocity + fade for score confetti and death debris, running on unscaled time so they play through hit-stop. |
+| `GameUI.cs` | A complete uGUI shell (title, HUD, medal + NEW BEST game-over panel, pause overlay, fade & flash) constructed in code — no scene wiring. |
 | `Ease.cs` | Tiny unscaled-time tween runner, so juice works during hit-stop when `timeScale ≈ 0`. |
 | `Bootstrap.cs` + baked `Game` object | Self-assembling scene: the game boots from a scene load, survives restarts and mid-play domain reloads. |
 | `AgentScripts/Verify.cs` | A **gap-aware autopilot** that plays the game inside the editor for verification — aims each pipe's gap center and hovers with a velocity-gated flap loop. |
@@ -51,16 +56,18 @@ Unity, each file is a self-contained technique you can steal:
 ### Feel, on a budget
 
 Hit-stop (`timeScale = 0.05` for 70 ms), screen shake, screen flash, score pop,
-death tumble, pulsing prompts — all driven by `Ease.cs` on unscaled time so it
-never breaks during slow-mo.
+sprite-burst particles, death tumble, pulsing prompts, a scrolling ground strip
+and palette crossfades — all driven by `Ease.cs` on unscaled time so it never
+breaks during slow-mo.
 
 ## Repo layout
 
 ```
-Assets/Scripts/    the game (~10 files, no dependencies)
-Assets/Scenes/     SampleScene — just a camera + the Game object
-AgentScripts/      verification autopilot (not shipped in builds)
-Screenshots/       images used in this README
+Assets/Scripts/         the game (~11 files, no dependencies)
+Assets/Scenes/          SampleScene — just a camera + the Game object
+Assets/WebGLTemplates/  the branded demo page (IndexedDB save persistence)
+AgentScripts/           verification autopilot (not shipped in builds)
+Screenshots/            images used in this README
 ```
 
 ## Tech

@@ -57,25 +57,76 @@ public static class Sprites
     }
 
     static Sprite _gradient;
-    // Vertical gradient sprite (sky backdrop)
+    static Texture2D _gradientTex;
+    // Vertical gradient sprite (sky backdrop). RepaintGradient() rewrites the
+    // same texture in place so the sky can crossfade between themes live.
     public static Sprite Gradient(Color top, Color bottom)
     {
         if (_gradient == null)
         {
             const int h = 128;
-            var t = new Texture2D(h, h, TextureFormat.RGBA32, false);
-            var cols = new Color[h * h];
-            for (int y = 0; y < h; y++)
-            {
-                var c = Color.Lerp(bottom, top, y / (float)(h - 1));
-                for (int x = 0; x < h; x++) cols[y * h + x] = c;
-            }
-            t.SetPixels(cols);
-            t.Apply();
-            t.filterMode = FilterMode.Bilinear;
-            _gradient = Sprite.Create(t, new Rect(0, 0, h, h), new Vector2(0.5f, 0.5f), h);
+            _gradientTex = new Texture2D(h, h, TextureFormat.RGBA32, false);
+            PaintGradient(top, bottom);
+            _gradientTex.filterMode = FilterMode.Bilinear;
+            _gradient = Sprite.Create(_gradientTex, new Rect(0, 0, h, h), new Vector2(0.5f, 0.5f), h);
         }
         return _gradient;
+    }
+
+    public static void RepaintGradient(Color top, Color bottom)
+    {
+        if (_gradientTex == null) return;
+        PaintGradient(top, bottom);
+    }
+
+    static void PaintGradient(Color top, Color bottom)
+    {
+        int h = _gradientTex.height;
+        var cols = new Color[h * h];
+        for (int y = 0; y < h; y++)
+        {
+            var c = Color.Lerp(bottom, top, y / (float)(h - 1));
+            for (int x = 0; x < h; x++) cols[y * h + x] = c;
+        }
+        _gradientTex.SetPixels(cols);
+        _gradientTex.Apply();
+    }
+
+    static Sprite _groundTile;
+    // 128x64 scrolling ground strip: grass blades + notches on top, faint soil
+    // speckles below, transparent elsewhere so the base rects show through.
+    public static Sprite GroundTile
+    {
+        get
+        {
+            if (_groundTile == null)
+            {
+                const int w = 128, h = 64;
+                var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                var grass = new Color(1f, 1f, 1f, 0.55f);
+                var blade = new Color(1f, 1f, 1f, 0.9f);
+                var speck = new Color(0f, 0f, 0f, 0.10f);
+                var clear = new Color(1f, 1f, 1f, 0f);
+                for (int y = 0; y < h; y++)
+                {
+                    for (int x = 0; x < w; x++)
+                    {
+                        Color c;
+                        if (y >= 52)          c = ((x + y) % 7 == 0) ? clear : grass;          // sprig tips
+                        else if (y >= 40)     c = (x % 8 < 2) ? clear : grass;                  // blade notches
+                        else if (y >= 34)     c = grass;
+                        else if (y >= 30)     c = ((x * 3 + y) % 11 == 0) ? blade : grass;      // highlight row
+                        else if (y >= 14)     c = speck;                                       // soil speckle
+                        else                  c = clear;
+                        t.SetPixel(x, y, c);
+                    }
+                }
+                t.Apply();
+                t.filterMode = FilterMode.Bilinear;
+                _groundTile = Sprite.Create(t, new Rect(0, 0, w, h), new Vector2(0.5f, 0f), h);
+            }
+            return _groundTile;
+        }
     }
 
     static Sprite MakeCircle(int size, float innerAlpha, float feather)

@@ -9,9 +9,14 @@ public static class Verify
     public static async Task<string> Run()
     {
         var log = new StringBuilder();
+        if (Game.Instance.State == RunState.Lost)
+        {
+            Game.Instance.Restart();
+            await Task.Delay(2500);
+        }
         var g = Game.Instance;
         log.Append("boot=").Append(g.State).Append(' ');
-        g.StartRun();
+        if (g.State == RunState.Ready) g.StartRun();
         var bird = Object.FindFirstObjectByType<Bird>();
         var rb = bird.GetComponent<Rigidbody2D>();
 
@@ -56,6 +61,11 @@ public static class Verify
     // Keep the bird alive for ms milliseconds (for mid-run captures).
     public static async Task<string> Hover(int ms)
     {
+        if (Game.Instance.State == RunState.Lost)
+        {
+            Game.Instance.Restart();
+            await Task.Delay(2500);
+        }
         if (Game.Instance.State == RunState.Ready)
             Game.Instance.StartRun();
         var bird = Object.FindFirstObjectByType<Bird>();
@@ -77,6 +87,59 @@ public static class Verify
             await Task.Delay(70);
         }
         return "hovered state=" + Game.Instance.State + " score=" + Game.Instance.Score;
+    }
+
+    // Feature checks: pause, mute, medal/new-best UI, theme milestone,
+    // ceiling removal, ground scroll.
+    public static async Task<string> Features()
+    {
+        var log = new StringBuilder();
+        var g = Game.Instance;
+        if (g.State != RunState.Running)
+        {
+            g.StartRun();
+            Object.FindFirstObjectByType<Bird>().Flap();
+            await Task.Delay(400);
+        }
+
+        // pause/resume
+        g.TogglePause();
+        await Task.Delay(150);
+        log.Append("paused=").Append(g.Paused).Append(" ts=").Append(Time.timeScale);
+        g.TogglePause();
+        await Task.Delay(150);
+        log.Append(" resumed_ts=").Append(Time.timeScale);
+
+        // mute toggle
+        bool before = g.Muted;
+        g.ToggleMute();
+        bool toggled = g.Muted;
+        g.ToggleMute();
+        log.Append(" mute=").Append(before).Append("->").Append(toggled).Append("->").Append(g.Muted);
+
+        // medal + NEW BEST render (35 => GOLD), then restore UI
+        var ui = Object.FindFirstObjectByType<GameUI>();
+        ui.ShowGameOver(35, 4, true);
+        await Task.Delay(120);
+        var medal = GameObject.Find("Medal")?.GetComponent<UnityEngine.UI.Text>();
+        var nb = GameObject.Find("NewBest");
+        log.Append(" medal=").Append(medal != null ? medal.text : "MISSING")
+           .Append(" newBest=").Append(nb != null && nb.activeInHierarchy);
+        ui.ShowGameOver(5, 4, false);
+        await Task.Delay(60);
+        log.Append(" medal5_hidden=").Append(!medal.gameObject.activeInHierarchy);
+        ui.ShowTitle(g.State == RunState.Ready);
+
+        // theme milestone: force score to 10 -> AdvanceTheme
+        var theme0 = g.Theme.SkyTop;
+        for (int i = 0; i < 10; i++) g.OnPass();
+        await Task.Delay(1800); // let the crossfade run
+        log.Append(" themeChanged=").Append(g.Theme.SkyTop != theme0);
+
+        // ceiling removed, ground scroll present
+        log.Append(" ceiling=").Append(GameObject.Find("Ceiling") == null ? "gone" : "PRESENT")
+           .Append(" scroll=").Append(Object.FindFirstObjectByType<GroundScroll>() != null);
+        return log.ToString();
     }
 
     // Phase B: stop flapping, wait for death, check over panel, restart, verify clean reset.

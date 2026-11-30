@@ -77,7 +77,21 @@ public class Bird : MonoBehaviour
 
     void Update()
     {
-        if (_dead) return;
+        if (_dead)
+        {
+            // dead birds tumble — but if they somehow slip below the grass line
+            // (high-speed tunneling), pin them there so they never vanish.
+            if (transform.position.y < -4.4f && _rb.bodyType != RigidbodyType2D.Static)
+            {
+                var p = transform.position;
+                p.y = Mathf.Max(p.y, -4.25f);   // bottom edge rests on the grass line
+                transform.position = p;
+                _rb.linearVelocity = Vector2.zero;
+                _rb.angularVelocity = 0f;
+                _rb.bodyType = RigidbodyType2D.Static;
+            }
+            return;
+        }
         // tilt: nose up when rising, dive when falling — capped both ways
         float target = Mathf.Clamp(_rb.linearVelocity.y * 6f, -32f, 26f);
         _tilt = Mathf.Lerp(_tilt, target, Time.deltaTime * 9f);
